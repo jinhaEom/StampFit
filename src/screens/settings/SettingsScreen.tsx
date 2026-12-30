@@ -1,14 +1,17 @@
 import { AlertModal } from '@/components/AlertModal';
 import { Colors } from '@/constants/colors';
+import { formatHour } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useWorkoutStore } from '@/store/useWorkoutStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ReminderTimeSheet } from './components/ReminderTimeSheet';
 import { SettingRow } from './components/SettingRow';
 import { useDeleteAccount } from './hooks/useDeleteAccount';
 import { useLogout } from './hooks/useLogout';
+import { useReminderTime } from './hooks/useReminderTime';
 import Constants from 'expo-constants';
 
 /* 로그인 방식별 표시 (이메일 가입은 주소 표시) */
@@ -21,6 +24,7 @@ export default function SettingScreen() {
   const parts = useWorkoutStore((s) => s.parts);
   const { loggingOut, unsyncedCount, requestLogout, logoutNow, dismissWarning } = useLogout();
   const { confirmVisible, deleting, requestDelete, cancelDelete, confirmDelete } = useDeleteAccount();
+  const reminder = useReminderTime();
 
   const authUser = useAuthStore((s) => s.user);
   const provider = authUser?.app_metadata?.provider ?? '';
@@ -57,6 +61,33 @@ export default function SettingScreen() {
             onPress={() => router.push('/settings/parts')}
             chevron
           />
+          <View className="ml-[60px] h-[1px] bg-border" />
+          <SettingRow
+            icon="notifications-outline"
+            label="운동 알림"
+            right={
+              <Switch
+                value={reminder.on}
+                style={{ alignSelf: 'center' }} // iOS Switch 기본값 alignSelf: flex-start 덮어쓰기
+                onValueChange={reminder.toggle}
+                trackColor={{ false: Colors.border, true: Colors.main }}
+                thumbColor={Colors.mainText}
+                accessibilityLabel="운동 알림"
+              />
+            }
+          />
+          {reminder.on && (
+            <>
+              <View className="ml-[60px] h-[1px] bg-border" />
+              <SettingRow
+                icon="time-outline"
+                label="알림 시간"
+                value={formatHour(reminder.hour)}
+                onPress={reminder.openSheet}
+                chevron
+              />
+            </>
+          )}
         </View>
 
         <Text className="mb-[8px] ml-[4px] mt-[28px] text-[13px] font-medium text-subText1">앱 정보</Text>
@@ -109,7 +140,21 @@ export default function SettingScreen() {
         onCancel={cancelDelete}
         onOk={confirmDelete}
       />
-
+      <ReminderTimeSheet
+        visible={reminder.sheetVisible}
+        hour={reminder.hour}
+        onPick={reminder.pick}
+        onClose={reminder.closeSheet}
+      />
+      <AlertModal
+        visible={reminder.blockedVisible}
+        title="알림이 꺼져 있어요"
+        contents="휴대폰 설정에서 스탬핏 알림을 허용하면 알림을 받을 수 있어요."
+        cancelLabel="취소"
+        okLabel="설정 열기"
+        onCancel={reminder.closeBlocked}
+        onOk={reminder.openSystemSettings}
+      />
     </View>
   );
 }

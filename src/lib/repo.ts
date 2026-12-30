@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { computeCurrentIndex, type CycleAnchor } from './cycle';
 import { todayStr, weekStart } from './date';
+import { DEFAULT_REMINDER_HOUR } from './reminderPlan';
 import { getDb, getLogPartIds, seedDefaultPartsIfEmpty, wipeLocalData } from './db';
 import type { BodyPart, Goal, WorkoutCycle, WorkoutCycleStep, WorkoutLog, WorkoutLogPart } from './types';
 
@@ -267,6 +268,30 @@ function writeCycle(steps: WorkoutCycleStep[], index: number) {
        anchor_date = excluded.anchor_date, anchor_part_ids = excluded.anchor_part_ids,
        updated_at = excluded.updated_at, synced = 0`,
     JSON.stringify(steps), index, today, JSON.stringify(getLogPartIds(db, today)), nowIso(),
+  );
+}
+
+/** 알림 시간 (0~23, 고른 적 없으면 null) */
+export function getReminderHour(): number | null {
+  return getDb().getFirstSync<{ hour: number }>('SELECT hour FROM reminder_setting WHERE id = 1')?.hour ?? null;
+}
+
+export function setReminderHour(hour: number) {
+  getDb().runSync(
+    'INSERT INTO reminder_setting (id, hour) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET hour = excluded.hour',
+    hour,
+  );
+}
+
+/** 알림 켜짐 여부 (끈 적 없으면 켜짐) */
+export function getReminderEnabled(): boolean {
+  return getDb().getFirstSync<{ enabled: number }>('SELECT enabled FROM reminder_setting WHERE id = 1')?.enabled !== 0;
+}
+
+export function setReminderEnabled(enabled: boolean) {
+  getDb().runSync(
+    'INSERT INTO reminder_setting (id, hour, enabled) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled',
+    DEFAULT_REMINDER_HOUR, enabled ? 1 : 0,
   );
 }
 

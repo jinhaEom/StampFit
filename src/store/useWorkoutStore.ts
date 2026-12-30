@@ -11,6 +11,8 @@ interface WorkoutState {
   goal: Goal | null;
   goalHistory: Goal[]; // 목표 변경 이력 (연속 달성 계산용)
   cycle: WorkoutCycle | null;
+  reminderHour: number | null; // 알림 시간 0~23 (고른 적 없으면 null)
+  reminderEnabled: boolean;
   stampingDate: string | null; // 방금 새로 기록한 날짜 (돌아간 화면에서 도장 1회)
   syncing: boolean; // 로그인 직후 서버 기록 받는 중 (홈 스켈레톤)
   loadAll: () => void;
@@ -23,6 +25,8 @@ interface WorkoutState {
   setGoal: (targetCount: number, recurring: boolean) => void;
   setCycle: (steps: WorkoutCycleStep[]) => void;
   setCycleCurrent: (stepId: string) => void;
+  setReminderHour: (hour: number) => void;
+  setReminderEnabled: (enabled: boolean) => void;
   resetAll: () => void;
   stampDate: (date: string) => void;
   clearStamping: () => void;
@@ -39,6 +43,8 @@ const readSnapshot = () => {
     goal: repo.getGoal(),
     goalHistory: repo.getGoalHistory(),
     cycle: repo.getCycle(logs), // 기록이 바뀌면 지금 차례도 다시 계산
+    reminderHour: repo.getReminderHour(),
+    reminderEnabled: repo.getReminderEnabled(),
   };
 };
 
@@ -57,6 +63,8 @@ export const useWorkoutStore = create<WorkoutState>((set) => {
     goal: null,
     goalHistory: [],
     cycle: null,
+    reminderHour: null,
+    reminderEnabled: true,
     stampingDate: null,
     syncing: false,
     loadAll: () => {
@@ -102,6 +110,15 @@ export const useWorkoutStore = create<WorkoutState>((set) => {
     setCycleCurrent: (stepId) => {
       repo.setCycleCurrent(stepId);
       refresh();
+    },
+    setReminderHour: (hour) => {
+      repo.setReminderHour(hour);
+      set({ reminderHour: hour });
+    },
+    setReminderEnabled: (enabled) => {
+      repo.setReminderEnabled(enabled);
+      /* 처음 끄고 켤 때 시간 행도 생겨서 같이 읽음 */
+      set({ reminderEnabled: enabled, reminderHour: repo.getReminderHour() });
     },
     resetAll: () => {
       repo.resetAllData();

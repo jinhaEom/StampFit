@@ -82,6 +82,12 @@ function migrate(db: SQLiteDatabase) {
       current_index INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL
     );
+
+    -- 알림 켜짐·시간 (이 기기에만 저장, 로그아웃해도 유지)
+    CREATE TABLE IF NOT EXISTS reminder_setting (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      hour INTEGER NOT NULL
+    );
   `);
 
   /* 예전 버전 기기에 없을 수 있는 컬럼 추가 */
@@ -91,6 +97,7 @@ function migrate(db: SQLiteDatabase) {
   ensureColumn(db, 'goals', 'synced', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'goal_history', 'synced', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'workout_cycle', 'synced', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'reminder_setting', 'enabled', 'INTEGER NOT NULL DEFAULT 1');
   /* 싸이클 기준점 (current_index는 기준 날짜를 시작할 때의 차례) */
   ensureColumn(db, 'workout_cycle', 'anchor_date', 'TEXT');
   ensureColumn(db, 'workout_cycle', 'anchor_part_ids', "TEXT NOT NULL DEFAULT '[]'");

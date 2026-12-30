@@ -45,6 +45,11 @@ export function formatDuration(min: number): string {
   return m === 0 ? `${h}시간` : `${h}시간 ${m}분`;
 }
 
+/** 0~23시 → "오후 8시" */
+export function formatHour(hour: number): string {
+  return `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}시`;
+}
+
 /** 월간 캘린더 격자 (월요일 시작, 달 밖 칸은 null) */
 export function monthMatrix(year: number, month: number): (string | null)[][] {
   const first = new Date(year, month - 1, 1);

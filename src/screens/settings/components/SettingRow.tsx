@@ -1,5 +1,6 @@
 import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 interface Props {
@@ -8,12 +9,13 @@ interface Props {
   value?: string;
   onPress?: () => void;
   chevron?: boolean;
+  right?: ReactNode; // 오른쪽 끝 요소 (스위치 등)
   danger?: boolean;
   disabled?: boolean;
 }
 
 /** 설정 한 줄 */
-export function SettingRow({ icon, label, value, onPress, chevron, danger, disabled }: Props) {
+export function SettingRow({ icon, label, value, onPress, chevron, right, danger, disabled }: Props) {
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -29,6 +31,7 @@ export function SettingRow({ icon, label, value, onPress, chevron, danger, disab
       <Text className={`flex-1 text-[15px] ${danger ? 'text-danger' : 'text-mainText'}`}>{label}</Text>
       {value ? <Text className="text-[14px] text-subText1">{value}</Text> : null}
       {chevron ? <Ionicons name="chevron-forward" size={16} color={Colors.subText2} /> : null}
+      {right}
     </TouchableOpacity>
   );
 }
